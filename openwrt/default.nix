@@ -366,7 +366,7 @@ let
                       log 'waiting for device to return'
 
                       local final=$(( $(date +%s) + TIMEOUT ))
-                      while ! ssh_host_check "${config.deploy.host}" '/etc/init.d/config_generation commit'; do
+                      while ! ssh_host_check "$TARGET_HOST" '/etc/init.d/config_generation commit'; do
                         if (( $(date +%s) > final )); then
                           log_err 'configuration change failed, device will roll back and reboot'
                           exit 1
