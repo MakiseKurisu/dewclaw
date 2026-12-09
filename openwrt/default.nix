@@ -174,9 +174,20 @@ let
           config = {
             build.deploy =
               let
+                indent = space: inner: lib.concatMapStrings
+                  (line: "${space}${line}\n")
+                  (lib.splitString "\n" (lib.removeSuffix "\n" inner));
                 steps = lib.sort (a: b: a.priority < b.priority) (lib.attrValues config.deploySteps);
-                prepare = lib.concatMapStringsSep "\n\n" (s: "# prepare ${s.name}\n${s.prepare}") steps;
-                copy = lib.concatMapStringsSep "\n\n" (s: "# copy ${s.name}\n${s.copy}") steps;
+                prepareSteps = builtins.filter (s: s.prepare != "") steps;
+                prepare = lib.concatMapStringsSep "\n\n" (s: (indent "  " ''
+                  # prepare ${s.name}
+                  ${s.prepare}
+                '')) prepareSteps;
+                copySteps = builtins.filter (s: s.copy != "") steps;
+                copy = lib.concatMapStringsSep "\n\n" (s: (indent "  " ''
+                  # copy ${s.name}
+                  ${s.copy}
+                '')) copySteps;
                 config_generation =
                   pkgs.runCommand "config_generation.sh"
                     {
@@ -329,14 +340,14 @@ let
                     ' EXIT
 
                     log 'preparing files'
-                    ${prepare}
+                  ${prepare}
 
                     log 'establishing ssh connection'
                     ssh -Nf
 
                     log 'copying files'
                     scp ${config_generation} device:/etc/init.d/config_generation
-                    ${copy}
+                  ${copy}
 
                     # apply the new config and wait for the box to go down via ssh connection
                     # timeout.
