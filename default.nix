@@ -28,6 +28,6 @@ lib.asserts.checkAssertWarn evaluated.config.assertions evaluated.config.warning
 
     paths = lib.attrValues targets;
 
-    passthru = { inherit targets; };
+    passthru = { inherit evaluated targets; };
   }
 )
